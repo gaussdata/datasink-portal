@@ -36,13 +36,16 @@ const props = defineProps({
   dateVo: {
     default: () => new DateVo(),
   },
+  host: {
+    default: () => '' as string,
+  },
 });
 const pvData = ref<number[]>([]);
 const uvData = ref<number[]>([]);
 const xLabels = ref<string[]>([]);
 
 const getTrendData = () => {
-  analysisService.getPvuv(props.dateVo.level, props.dateVo.range).then(res => {
+  analysisService.getPvuv(props.dateVo.level, props.dateVo.range, props.host).then(res => {
     pvData.value = res.map(item => item.pv);
     uvData.value = res.map(item => item.uv);
     xLabels.value = res.map(item => item.x);
@@ -57,6 +60,12 @@ const handleMouseOut = () => {
 
 watch(
   () => props.dateVo,
+  () => {
+    getTrendData();
+  },
+);
+watch(
+  () => props.host,
   () => {
     getTrendData();
   },

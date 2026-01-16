@@ -20,6 +20,9 @@ const props = defineProps({
   dateVo: {
     default: () => new DateVo(),
   },
+  host: {
+    default: () => '' as string,
+  },
 });
 
 const loading = ref(false);
@@ -30,7 +33,7 @@ const metricsList = computed(() => createMetricsList(metrics.value));
 const getMetrics = async () => {
   loading.value = true;
   try {
-    metrics.value = await analysisService.getMetrics(props.dateVo.range);
+    metrics.value = await analysisService.getMetrics(props.dateVo.range, props.host);
   } finally {
     loading.value = false;
   }
@@ -42,6 +45,14 @@ watch(
     getMetrics();
   },
 );
+watch(
+  () => props.host,
+  () => {
+    getMetrics();
+  },
+);
+
+
 
 onMounted(async () => {
   getMetrics();

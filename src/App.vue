@@ -1,43 +1,58 @@
 <template>
   <div>
     <div class="tool-container">
+      <select v-model="host" class="tool-select">
+        <option class="tool-select-option" v-for="item in hosts" :key="item" :value="item">{{ item }}</option>
+      </select>
       <DatePicker title="选择日期" @change="onDateChange" />
     </div>
-    <div class="grid-container">
+    <div class="grid-container" v-if="host">
       <div class="box box-metrics">
-        <Metrics title="访问量统计" :dateVo="dateVo" />
+        <Metrics title="访问量统计" :dateVo="dateVo" :host="host" />
       </div>
       <div class="box box-area-chart">
-        <BasicTrend title="访问量趋势" :dateVo="dateVo"/>
+        <BasicTrend title="访问量趋势" :dateVo="dateVo" :host="host" />
       </div>
       <div class="box box-top-pages">
-        <TopPages title="页面 Top10" type="url" :dateVo="dateVo" />
+        <TopPages title="页面 Top10" type="url" :dateVo="dateVo" :host="host" />
       </div>
       <div class="box box-top-referers">
-        <TopPages title="来源 Top10" type="referrer" :dateVo="dateVo" />
+        <TopPages title="来源 Top10" type="referrer" :dateVo="dateVo" :host="host" />
       </div>
       <div class="box box-top-oses">
-        <TopPages title="操作系统 Top10" type="os" :dateVo="dateVo" />
+        <TopPages title="操作系统 Top10" type="os" :dateVo="dateVo" :host="host" />
       </div>
       <div class="box box-top-browsers">
-        <TopPages title="浏览器 Top10" type="browser" :dateVo="dateVo" />
+        <TopPages title="浏览器 Top10" type="browser" :dateVo="dateVo" :host="host" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import BasicTrend from './components/BasicTrend.vue';
 import DatePicker from './components/DatePicker.vue';
 import Metrics from './components/Metrics.vue';
 import TopPages from './components/TopPages.vue';
 import { DateVo } from './models';
+import { analysisService } from './api/services/analysis';
 
 const dateVo = ref(new DateVo());
 const onDateChange = (value: DateVo) => {
   dateVo.value = value;
 };
+const host = ref('');
+const hosts = ref<string[]>([]);
+
+const getHosts = async () => {
+  hosts.value = await analysisService.getHosts();
+  host.value = hosts.value[0] || '';
+};
+
+onMounted(async () => {
+  await getHosts();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -45,6 +60,17 @@ const onDateChange = (value: DateVo) => {
   width: 100%;
   max-width: 1280px;
   margin: 12px auto 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tool-select {
+  width: 240px;
+}
+
+.tool-select-option {
+  width: 220px;
 }
 
 .grid-container {
@@ -82,6 +108,9 @@ const onDateChange = (value: DateVo) => {
 }
 
 @media screen and (max-width: 960px) {
+  .tool-container {
+    flex-wrap: wrap;
+  }
   .grid-container .box.box-top-pages,
   .grid-container .box.box-top-referers,
   .grid-container .box.box-top-oses,

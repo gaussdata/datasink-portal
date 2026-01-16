@@ -35,13 +35,22 @@ function formatDate(date: string, dateLevel: DateLevel) {
 export class AnalysisService {
   private baseUrl = '/api/datasink/analysis';
 
+
+  /**
+ * 获取所有主机列表
+ * @returns 主机列表
+ */
+  async getHosts(): Promise<string[]> {
+    const res = await fetch(`${this.baseUrl}/hosts`).then(r => r.json());
+    return (res?.data || []) as string[];
+  }
   /**
  * 获取指标数据
  * @param endTime 结束时间，默认当前时间
  * @returns 指标数据
  */
-  async getMetrics(dateRange: DateRange): Promise<Metrics> {
-    const res = await fetch(`${this.baseUrl}/metrics?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}`).then(r => r.json());
+  async getMetrics(dateRange: DateRange, host: string): Promise<Metrics> {
+    const res = await fetch(`${this.baseUrl}/metrics?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());  
     return (res?.data || new Metrics()) as Metrics;
   }
 
@@ -51,8 +60,8 @@ export class AnalysisService {
    * @param endTime 结束时间，默认当前时间
    * @returns PVUV 数据列表
    */
-  async getPvuv(dateLevel: DateLevel, dateRange: DateRange): Promise<ChartItem[]> {
-    const res = await fetch(`${this.baseUrl}/pvuv?date_level=${dateLevel}&start_time=${dateRange.startTime}&end_time=${dateRange.endTime}`).then(r => r.json());
+  async getPvuv(dateLevel: DateLevel, dateRange: DateRange, host: string): Promise<ChartItem[]> {
+    const res = await fetch(`${this.baseUrl}/pvuv?date_level=${dateLevel}&start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json()); 
     const data: PvUVItem[] = res?.data || [];
     return data.map(item => {
       const d: string = item.date || '';
@@ -69,8 +78,8 @@ export class AnalysisService {
    * @param endTime 结束时间，默认当前时间
    * @returns TOP 页面数据列表
    */
-  async getTopPages(dateRange: DateRange): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-pages?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}`).then(r => r.json());
+  async getTopPages(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
+    const res = await fetch(`${this.baseUrl}/top-pages?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 
@@ -79,8 +88,8 @@ export class AnalysisService {
    * @param endTime 结束时间，默认当前时间
    * @returns TOP 引用来源数据列表
    */
-  async getTopReferers(dateRange: DateRange): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-referers?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}`).then(r => r.json());
+  async getTopReferers(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
+    const res = await fetch(`${this.baseUrl}/top-referers?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 
@@ -89,8 +98,8 @@ export class AnalysisService {
  * @param endTime 结束时间，默认当前时间
  * @returns TOP 操作系统数据列表
  */
-  async getTopOs(dateRange: DateRange): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-oses?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}`).then(r => r.json());
+  async getTopOs(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
+    const res = await fetch(`${this.baseUrl}/top-oses?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 
@@ -100,8 +109,8 @@ export class AnalysisService {
    * @param endTime 结束时间，默认当前时间
    * @returns TOP 浏览器数据列表
    */
-  async getTopBrowsers(dateRange: DateRange): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-browsers?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}`).then(r => r.json());
+  async getTopBrowsers(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
+    const res = await fetch(`${this.baseUrl}/top-browsers?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 }
