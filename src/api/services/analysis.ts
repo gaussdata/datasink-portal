@@ -33,7 +33,7 @@ function formatDate(date: string, dateLevel: DateLevel) {
 }
 
 export class AnalysisService {
-  private baseUrl = '/api/datasink/analysis';
+  private baseUrl = new URL('/api/datasink/analysis', window.location.href).toString();
 
 
   /**
@@ -50,7 +50,11 @@ export class AnalysisService {
  * @returns 指标数据
  */
   async getMetrics(dateRange: DateRange, host: string): Promise<Metrics> {
-    const res = await fetch(`${this.baseUrl}/metrics?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());  
+    const url = new URL(`${this.baseUrl}/metrics`);
+    url.searchParams.append('start_time', dateRange.startTime.toString());
+    url.searchParams.append('end_time', dateRange.endTime.toString());
+    url.searchParams.append('host', host);
+    const res = await fetch(url.toString()).then(r => r.json());  
     return (res?.data || new Metrics()) as Metrics;
   }
 
@@ -61,7 +65,12 @@ export class AnalysisService {
    * @returns PVUV 数据列表
    */
   async getPvuv(dateLevel: DateLevel, dateRange: DateRange, host: string): Promise<ChartItem[]> {
-    const res = await fetch(`${this.baseUrl}/pvuv?date_level=${dateLevel}&start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json()); 
+    const url = new URL(`${this.baseUrl}/pvuv`);
+    url.searchParams.append('date_level', dateLevel);
+    url.searchParams.append('start_time', dateRange.startTime.toString());
+    url.searchParams.append('end_time', dateRange.endTime.toString());
+    url.searchParams.append('host', host);
+    const res = await fetch(url.toString()).then(r => r.json()); 
     const data: PvUVItem[] = res?.data || [];
     return data.map(item => {
       const d: string = item.date || '';
@@ -79,7 +88,11 @@ export class AnalysisService {
    * @returns TOP 页面数据列表
    */
   async getTopPages(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-pages?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
+    const url = new URL(`${this.baseUrl}/top-pages`);
+    url.searchParams.append('start_time', dateRange.startTime.toString());
+    url.searchParams.append('end_time', dateRange.endTime.toString());
+    url.searchParams.append('host', host);
+    const res = await fetch(url.toString()).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 
@@ -89,7 +102,11 @@ export class AnalysisService {
    * @returns TOP 引用来源数据列表
    */
   async getTopReferers(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-referers?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
+    const url = new URL(`${this.baseUrl}/top-referers`);
+    url.searchParams.append('start_time', dateRange.startTime.toString());
+    url.searchParams.append('end_time', dateRange.endTime.toString());
+    url.searchParams.append('host', host);
+    const res = await fetch(url.toString()).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 
@@ -99,7 +116,11 @@ export class AnalysisService {
  * @returns TOP 操作系统数据列表
  */
   async getTopOs(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-oses?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
+    const url = new URL(`${this.baseUrl}/top-oses`);
+    url.searchParams.append('start_time', dateRange.startTime.toString());
+    url.searchParams.append('end_time', dateRange.endTime.toString());
+    url.searchParams.append('host', host);
+    const res = await fetch(url.toString()).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 
@@ -110,7 +131,11 @@ export class AnalysisService {
    * @returns TOP 浏览器数据列表
    */
   async getTopBrowsers(dateRange: DateRange, host: string): Promise<TopPageItem[]> {
-    const res = await fetch(`${this.baseUrl}/top-browsers?start_time=${dateRange.startTime}&end_time=${dateRange.endTime}&host=${host}`).then(r => r.json());
+    const url = new URL(`${this.baseUrl}/top-browsers`);
+    url.searchParams.append('start_time', dateRange.startTime.toString());
+    url.searchParams.append('end_time', dateRange.endTime.toString());
+    url.searchParams.append('host', host);
+    const res = await fetch(url.toString()).then(r => r.json());
     return (res?.data || []) as TopPageItem[];
   }
 }
