@@ -20,6 +20,9 @@ const props = defineProps({
   dateVo: {
     default: () => new DateVo(),
   },
+  host: {
+    default: () => '' as string,
+  },
 });
 
 const loading = ref(false);
@@ -30,7 +33,7 @@ const metricsList = computed(() => createMetricsList(metrics.value));
 const getMetrics = async () => {
   loading.value = true;
   try {
-    metrics.value = await analysisService.getMetrics(props.dateVo.range);
+    metrics.value = await analysisService.getMetrics(props.dateVo.range, props.host);
   } finally {
     loading.value = false;
   }
@@ -42,6 +45,14 @@ watch(
     getMetrics();
   },
 );
+watch(
+  () => props.host,
+  () => {
+    getMetrics();
+  },
+);
+
+
 
 onMounted(async () => {
   getMetrics();
@@ -58,14 +69,16 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   padding: 0 12px;
+  gap: 24px;
 }
 
 .metric-item {
-  width: 100px;
+  width: 150px;
 }
 .metric-label {
   font-size: 14px;
   color: #4b4b4b;
+  font-weight: bold;
 }
 .metric-value {
   font-weight: bold;

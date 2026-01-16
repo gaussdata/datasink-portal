@@ -38,6 +38,9 @@ const props = defineProps({
   dateVo: {
     default: () => new DateVo(),
   },
+    host: {
+    default: () => '' as string,
+  },
 });
 
 const loading = ref(false);
@@ -47,13 +50,13 @@ const getTopPages = async () => {
   loading.value = true;
   try {
     if (props.type === 'url') {
-      data.value = await analysisService.getTopPages(props.dateVo.range);
+      data.value = await analysisService.getTopPages(props.dateVo.range, props.host);
     } else if (props.type === 'referrer') {
-      data.value = await analysisService.getTopReferers(props.dateVo.range);
+      data.value = await analysisService.getTopReferers(props.dateVo.range, props.host);
     } else if (props.type === 'os') {
-      data.value = await analysisService.getTopOs(props.dateVo.range);
+      data.value = await analysisService.getTopOs(props.dateVo.range, props.host);
     } else if (props.type === 'browser') {
-      data.value = await analysisService.getTopBrowsers(props.dateVo.range);
+      data.value = await analysisService.getTopBrowsers(props.dateVo.range, props.host);
     }
 
   } finally {
@@ -65,6 +68,12 @@ const total = computed(() => data.value.reduce((a, b) => a + (b.pv || 0), 0));
 
 watch(
   () => props.dateVo,
+  () => {
+    getTopPages();
+  },
+);
+watch(
+  () => props.host,
   () => {
     getTopPages();
   },

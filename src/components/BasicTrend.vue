@@ -4,7 +4,7 @@
     <div class="trend-content" @mouseout="handleMouseOut">
       <div class="trend-row">
         <div class="trend-total">
-          <div>浏览量</div>
+          <div class="trend-total-label">浏览量</div>
           <div class="trend-total-value">{{ totalPageView }}</div>
         </div>
         <div class="trend-chart">
@@ -13,7 +13,7 @@
       </div>
       <div class="trend-row">
         <div class="trend-total">
-          <div>访客</div>
+          <div class="trend-total-label">访客</div>
           <div class="trend-total-value">{{ totalVisitor }}</div>
         </div>
         <div class="trend-chart">
@@ -36,13 +36,16 @@ const props = defineProps({
   dateVo: {
     default: () => new DateVo(),
   },
+  host: {
+    default: () => '' as string,
+  },
 });
 const pvData = ref<number[]>([]);
 const uvData = ref<number[]>([]);
 const xLabels = ref<string[]>([]);
 
 const getTrendData = () => {
-  analysisService.getPvuv(props.dateVo.level, props.dateVo.range).then(res => {
+  analysisService.getPvuv(props.dateVo.level, props.dateVo.range, props.host).then(res => {
     pvData.value = res.map(item => item.pv);
     uvData.value = res.map(item => item.uv);
     xLabels.value = res.map(item => item.x);
@@ -57,6 +60,12 @@ const handleMouseOut = () => {
 
 watch(
   () => props.dateVo,
+  () => {
+    getTrendData();
+  },
+);
+watch(
+  () => props.host,
   () => {
     getTrendData();
   },
@@ -79,6 +88,10 @@ onMounted(() => {
   gap: 16px;
   .trend-total {
     width: 50px;
+  }
+  .trend-total-label {
+    color: #4b4b4b;
+    font-weight: bold;
     font-size: 14px;
   }
   .trend-total-value {
